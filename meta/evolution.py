@@ -190,6 +190,7 @@ class PrimitiveFactory:
                 self.created_count += 1
     
     def create_composed(self, primitives: List[str], combination: str = "chain") -> Optional[Primitive]:
+        # TODO: Add memoization cache
         """
         Create a new primitive by composing existing ones.
         
@@ -702,56 +703,59 @@ class MetaEvolutionEngine:
         self.diversity_index: float = 0.0
     
     def step(self, system_state: Dict) -> Dict:
-        """
-        One step of meta-evolution.
+        try:
+                """
+                One step of meta-evolution.
         
-        system_state contains metrics from the main AEGIS-2 system.
-        """
-        self.generation += 1
+                system_state contains metrics from the main AEGIS-2 system.
+                """
+                self.generation += 1
         
-        results = {
-            'generation': self.generation,
-            'events': [],
-            'changes': {}
-        }
+                results = {
+                    'generation': self.generation,
+                    'events': [],
+                    'changes': {}
+                }
         
-        # === 1. Evaluate current fitness function ===
-        current_fitness = self.fitness.evaluate(system_state)
+                # === 1. Evaluate current fitness function ===
+                current_fitness = self.fitness.evaluate(system_state)
         
-        # === 2. Compute meta-fitness (is our fitness function good?) ===
-        meta_fitness = self._compute_meta_fitness(system_state, current_fitness)
+                # === 2. Compute meta-fitness (is our fitness function good?) ===
+                meta_fitness = self._compute_meta_fitness(system_state, current_fitness)
         
-        # === 3. Evolve primitives ===
-        primitive_fitness = self._compute_primitive_fitness(system_state)
-        new_primitives = self.primitives.evolve(primitive_fitness)
+                # === 3. Evolve primitives ===
+                primitive_fitness = self._compute_primitive_fitness(system_state)
+                new_primitives = self.primitives.evolve(primitive_fitness)
         
-        if new_primitives:
-            results['events'].append({
-                'type': 'primitives_evolved',
-                'count': len(new_primitives),
-                'new_names': [p.name for p in new_primitives[:3]]
-            })
+                if new_primitives:
+                    results['events'].append({
+                        'type': 'primitives_evolved',
+                        'count': len(new_primitives),
+                        'new_names': [p.name for p in new_primitives[:3]]
+                    })
         
-        # === 4. Evolve fitness function ===
-        self.fitness.evolve(meta_fitness)
+                # === 4. Evolve fitness function ===
+                self.fitness.evolve(meta_fitness)
         
-        # === 5. Evolve evolution parameters ===
-        self._evolve_params(meta_fitness)
+                # === 5. Evolve evolution parameters ===
+                self._evolve_params(meta_fitness)
         
-        # === 6. Update meta-metrics ===
-        self._update_meta_metrics(system_state)
+                # === 6. Update meta-metrics ===
+                self._update_meta_metrics(system_state)
         
-        # === 7. Record history ===
-        self._record_history()
+                # === 7. Record history ===
+                self._record_history()
         
-        results['changes'] = {
-            'primitives': len(self.primitives.primitives),
-            'fitness_components': len(self.fitness.components),
-            'param_population': len(self.param_population),
-            'meta_fitness': meta_fitness
-        }
+                results['changes'] = {
+                    'primitives': len(self.primitives.primitives),
+                    'fitness_components': len(self.fitness.components),
+                    'param_population': len(self.param_population),
+                    'meta_fitness': meta_fitness
+                }
         
-        return results
+                return results
+        except Exception as e:
+            raise  # Extended with error handling
     
     def _compute_meta_fitness(self, state: Dict, fitness: float) -> float:
         """

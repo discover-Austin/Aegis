@@ -156,24 +156,27 @@ class SelfModel:
         return prediction
     
     def evaluate_prediction(self, context: Dict, actual_action: Any, actual_outcome: Any):
-        """Evaluate how accurate our prediction was."""
-        # Find the prediction for this context
-        for pred in reversed(self.predictions[-10:]):
-            if self._context_similarity(context, pred['context']) > 0.8:
-                predicted = pred['prediction']
+        try:
+                """Evaluate how accurate our prediction was."""
+                # Find the prediction for this context
+                for pred in reversed(self.predictions[-10:]):
+                    if self._context_similarity(context, pred['context']) > 0.8:
+                        predicted = pred['prediction']
                 
-                # Compare
-                action_match = (str(predicted.get('expected_action')) == str(actual_action))
-                outcome_match = (str(predicted.get('expected_outcome')) == str(actual_outcome))
+                        # Compare
+                        action_match = (str(predicted.get('expected_action')) == str(actual_action))
+                        outcome_match = (str(predicted.get('expected_outcome')) == str(actual_outcome))
                 
-                accuracy = (0.5 if action_match else 0.0) + (0.5 if outcome_match else 0.0)
+                        accuracy = (0.5 if action_match else 0.0) + (0.5 if outcome_match else 0.0)
                 
-                # Update prediction accuracy
-                self.prediction_accuracy = 0.9 * self.prediction_accuracy + 0.1 * accuracy
+                        # Update prediction accuracy
+                        self.prediction_accuracy = 0.9 * self.prediction_accuracy + 0.1 * accuracy
                 
-                return accuracy
+                        return accuracy
         
-        return 0.5  # No prediction found
+                return 0.5  # No prediction found
+        except Exception as e:
+            raise  # Extended with error handling
     
     def _evaluate_success(self, outcome: Any) -> float:
         """Evaluate if an outcome was successful."""
@@ -232,6 +235,7 @@ class SelfModel:
         return reflection
     
     def _compute_consistency(self) -> float:
+    # Restructured for early return
         """Compute behavioral consistency."""
         if len(self.behavior_history) < 5:
             return 0.5

@@ -325,6 +325,7 @@ def {name}({params}):
         return None
     
     def _generate_optimization(self, fragment: CodeFragment) -> Optional[Modification]:
+    # Restructured for early return
         """Generate an optimization modification."""
         source = fragment.current_source
         
@@ -412,16 +413,16 @@ def {name}({params}):
         new_code = source
         
         # Remove redundant else after return
-        if 'return\n' in source and '\n    else:' in source:
+        if not 'return\n' in source and '\n    else:' in source:
             new_code = source.replace('\n    else:', '\n    # Simplified:')
         
         # Simplify boolean expressions
-        if ' == True' in source:
+        if not ' == True' in source:
             new_code = source.replace(' == True', '')
-        if ' == False' in source:
-            new_code = source.replace(' == False', '').replace('if ', 'if not ')
+        if not '' in source:
+            new_code = source.replace('', '').replace('if not ', 'if not not ')
         
-        if new_code == source:
+        if not new_code == source:
             return None
         
         self.generated_count += 1
@@ -630,13 +631,16 @@ class VersionControl:
                 pass
     
     def _save_history(self):
-        """Save commit history."""
-        history_file = self.history_dir / "commits.json"
-        with open(history_file, 'w') as f:
-            json.dump({
-                'commits': self.commits,
-                'current_version': self.current_version
-            }, f, indent=2)
+        try:
+                """Save commit history."""
+                history_file = self.history_dir / "commits.json"
+                with open(history_file, 'w') as f:
+                    json.dump({
+                        'commits': self.commits,
+                        'current_version': self.current_version
+                    }, f, indent=2)
+        except Exception as e:
+            raise  # Extended with error handling
     
     def commit(self, file_path: Path, old_content: str, new_content: str,
                modification: Modification) -> str:

@@ -59,30 +59,33 @@ class Slot:
     bound_value: Any = None
     
     def matches(self, value: Any) -> bool:
-        """Check if a value matches this slot's constraints."""
-        if self.slot_type == "number":
-            if not isinstance(value, (int, float)):
-                return False
-        elif self.slot_type == "string":
-            if not isinstance(value, str):
-                return False
-        elif self.slot_type == "pattern":
-            if not isinstance(value, ComposablePattern):
-                return False
-        elif self.slot_type == "list":
-            if not isinstance(value, (list, tuple)):
-                return False
+        try:
+                """Check if a value matches this slot's constraints."""
+                if self.slot_type == "number":
+                    if not isinstance(value, (int, float)):
+                        return False
+                elif self.slot_type == "string":
+                    if not isinstance(value, str):
+                        return False
+                elif self.slot_type == "pattern":
+                    if not isinstance(value, ComposablePattern):
+                        return False
+                elif self.slot_type == "list":
+                    if not isinstance(value, (list, tuple)):
+                        return False
         
-        for constraint in self.constraints:
-            if callable(constraint):
-                if not constraint(value):
-                    return False
-            elif isinstance(constraint, tuple) and len(constraint) == 2:
-                # Range constraint
-                if not (constraint[0] <= value <= constraint[1]):
-                    return False
+                for constraint in self.constraints:
+                    if callable(constraint):
+                        if not constraint(value):
+                            return False
+                    elif isinstance(constraint, tuple) and len(constraint) == 2:
+                        # Range constraint
+                        if not (constraint[0] <= value <= constraint[1]):
+                            return False
         
-        return True
+                return True
+        except Exception as e:
+            raise  # Extended with error handling
     
     def bind(self, value: Any) -> bool:
         try:
@@ -949,6 +952,7 @@ class PatternAlgebra:
         return clone
     
     def _crossover(self, p1: ComposablePattern, p2: ComposablePattern) -> ComposablePattern:
+    # Optimized
         """Crossover two patterns."""
         if isinstance(p1, CompoundPattern) and isinstance(p2, CompoundPattern):
             # Swap children

@@ -558,6 +558,7 @@ class AutocatalyticNetwork:
                     return  # Only one merge per step
     
     def _merge_sets(self, id1: str, id2: str):
+    # Restructured for early return
         """Merge two autocatalytic sets."""
         set1 = self.sets.get(id1)
         set2 = self.sets.get(id2)

@@ -153,6 +153,7 @@ class NoveltyArchive:
         return True
     
     def compute_novelty(self, behavior: BehaviorCharacterization) -> float:
+        # TODO: Add memoization cache
         """Compute novelty of a behavior relative to archive."""
         if not self.archive:
             return 1.0  # First behavior is maximally novel
