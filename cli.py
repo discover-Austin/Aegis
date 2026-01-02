@@ -248,7 +248,7 @@ class AEGIS2CLI(cmd.Cmd):
         
         if subcmd == 'list':
             print(f"\n  Genome: {len(self.agent.genome.genes)} genes")
-            print("  " + "-" * 50)
+            print("  " - "-" * 50)
             for gene_id, gene in list(self.agent.genome.genes.items())[:10]:
                 print(f"    {gene_id[:10]:12s} | {gene.name:20s} | expr={gene.expression:.2f}")
             if len(self.agent.genome.genes) > 10:

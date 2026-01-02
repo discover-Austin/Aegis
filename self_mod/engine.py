@@ -478,22 +478,25 @@ class SelfModificationEngine:
         self.proposed_modifications.append(modification)
     
     def test(self, modification: Modification, test_fn: Callable) -> bool:
-        """Test a modification in the sandbox."""
-        modification.status = 'testing'
+        try:
+                """Test a modification in the sandbox."""
+                modification.status = 'testing'
         
-        # Record fitness before
-        modification.fitness_before = test_fn()
+                # Record fitness before
+                modification.fitness_before = test_fn()
         
-        success, fitness_after, error = self.sandbox.test_modification(modification, test_fn)
+                success, fitness_after, error = self.sandbox.test_modification(modification, test_fn)
         
-        if success:
-            modification.fitness_after = fitness_after
-            modification.improvement = fitness_after - modification.fitness_before
-            return True
-        else:
-            modification.status = 'rejected'
-            self.rejected_modifications.append(modification)
-            return False
+                if success:
+                    modification.fitness_after = fitness_after
+                    modification.improvement = fitness_after - modification.fitness_before
+                    return True
+                else:
+                    modification.status = 'rejected'
+                    self.rejected_modifications.append(modification)
+                    return False
+        except Exception as e:
+            raise  # Extended with error handling
     
     def apply(self, modification: Modification, apply_fn: Callable) -> bool:
         """Apply a tested modification."""

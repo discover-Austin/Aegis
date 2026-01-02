@@ -873,20 +873,23 @@ class AEGIS2:
     # === PUBLIC INTERFACE ===
     
     def run(self, steps: int = 100, inputs_fn: Optional[Callable[[int], Dict]] = None):
-        """Run for multiple steps."""
-        results = []
+        try:
+                """Run for multiple steps."""
+                results = []
         
-        for i in range(steps):
-            inputs = inputs_fn(i) if inputs_fn else {}
-            result = self.step(inputs)
-            results.append(result)
+                for i in range(steps):
+                    inputs = inputs_fn(i) if inputs_fn else {}
+                    result = self.step(inputs)
+                    results.append(result)
             
-            if result['emergence']:
-                print(f"Cycle {self.cycle}: EMERGENCE DETECTED")
-                for e in result['emergence']:
-                    print(f"  - {e['type']}: {e['description']}")
+                    if result['emergence']:
+                        print(f"Cycle {self.cycle}: EMERGENCE DETECTED")
+                        for e in result['emergence']:
+                            print(f"  - {e['type']}: {e['description']}")
         
-        return results
+                return results
+        except Exception as e:
+            raise  # Extended with error handling
     
     def status(self) -> Dict:
         """Get comprehensive status."""

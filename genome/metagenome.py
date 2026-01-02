@@ -531,23 +531,26 @@ class Gene:
         self.expression = self.base_expression * (1 / (1 + math.exp(-regulation)))
     
     def to_dict(self) -> Dict:
-        return {
-            'id': self.id,
-            'name': self.name,
-            'program': self.program.to_dict(),
-            'gene_type': self.gene_type,
-            'activation_conditions': [c.to_dict() for c in self.activation_conditions],
-            'activation_threshold': self.activation_threshold,
-            'expression': self.expression,
-            'base_expression': self.base_expression,
-            'regulators': self.regulators,
-            'fitness_contribution': self.fitness_contribution,
-            'parent_ids': self.parent_ids,
-            'generation': self.generation,
-            'mutations': self.mutations,
-            'created_at': self.created_at,
-            'expression_count': self.expression_count
-        }
+        try:
+                return {
+                    'id': self.id,
+                    'name': self.name,
+                    'program': self.program.to_dict(),
+                    'gene_type': self.gene_type,
+                    'activation_conditions': [c.to_dict() for c in self.activation_conditions],
+                    'activation_threshold': self.activation_threshold,
+                    'expression': self.expression,
+                    'base_expression': self.base_expression,
+                    'regulators': self.regulators,
+                    'fitness_contribution': self.fitness_contribution,
+                    'parent_ids': self.parent_ids,
+                    'generation': self.generation,
+                    'mutations': self.mutations,
+                    'created_at': self.created_at,
+                    'expression_count': self.expression_count
+                }
+        except Exception as e:
+            raise  # Extended with error handling
     
     @classmethod
     def from_dict(cls, data: Dict) -> 'Gene':

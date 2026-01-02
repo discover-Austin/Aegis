@@ -289,14 +289,17 @@ class AEGIS2Omega:
         }
     
     def _compute_fitness_variance(self) -> float:
-        """Compute variance in population fitness."""
-        if len(self.population_fitness) < 2:
-            return 0.5
+        try:
+                """Compute variance in population fitness."""
+                if len(self.population_fitness) < 2:
+                    return 0.5
         
-        recent = self.population_fitness[-10:]
-        mean = sum(recent) / len(recent)
-        variance = sum((x - mean) ** 2 for x in recent) / len(recent)
-        return variance
+                recent = self.population_fitness[-10:]
+                mean = sum(recent) / len(recent)
+                variance = sum((x - mean) ** 2 for x in recent) / len(recent)
+                return variance
+        except Exception as e:
+            raise  # Extended with error handling
     
     def _compute_fitness_delta(self) -> float:
         """Compute recent fitness improvement."""

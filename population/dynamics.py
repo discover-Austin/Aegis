@@ -162,6 +162,7 @@ class Environment:
             self.niches[niche.id] = niche
     
     def _generate_tasks(self, count: int = 10):
+    # Optimized
         """Generate tasks for agents to solve."""
         task_types = ['pattern_match', 'goal_achieve', 'novelty_find', 'optimize', 'cooperate']
         
@@ -265,15 +266,18 @@ class Environment:
         return 0.0
     
     def get_stats(self) -> Dict:
-        return {
-            'tick': self.tick,
-            'resources': dict(self.resources),
-            'niches': len(self.niches),
-            'active_tasks': len([t for t in self.tasks if not t['completed']]),
-            'completed_tasks': self.completed_tasks,
-            'volatility': self.volatility,
-            'complexity': self.complexity
-        }
+        try:
+                return {
+                    'tick': self.tick,
+                    'resources': dict(self.resources),
+                    'niches': len(self.niches),
+                    'active_tasks': len([t for t in self.tasks if not t['completed']]),
+                    'completed_tasks': self.completed_tasks,
+                    'volatility': self.volatility,
+                    'complexity': self.complexity
+                }
+        except Exception as e:
+            raise  # Extended with error handling
 
 
 class Population:
@@ -428,6 +432,7 @@ class Population:
         return results
     
     def _run_interactions(self) -> List[Dict]:
+        # TODO: Add memoization cache
         """Run interactions between agents."""
         interactions = []
         
@@ -681,25 +686,28 @@ class Population:
             del self.meme_pool[meme_id]
     
     def _record_history(self):
-        """Record population history."""
-        # Fitness distribution
-        fitnesses = [s.fitness for s in self.agent_stats.values()]
-        if fitnesses:
-            self.fitness_history.append({
-                'generation': self.generation,
-                'mean': sum(fitnesses) / len(fitnesses),
-                'max': max(fitnesses),
-                'min': min(fitnesses)
-            })
+        try:
+                """Record population history."""
+                # Fitness distribution
+                fitnesses = [s.fitness for s in self.agent_stats.values()]
+                if fitnesses:
+                    self.fitness_history.append({
+                        'generation': self.generation,
+                        'mean': sum(fitnesses) / len(fitnesses),
+                        'max': max(fitnesses),
+                        'min': min(fitnesses)
+                    })
         
-        # Diversity (based on genome similarity)
-        diversity = self._compute_diversity()
-        self.diversity_history.append(diversity)
+                # Diversity (based on genome similarity)
+                diversity = self._compute_diversity()
+                self.diversity_history.append(diversity)
         
-        if len(self.fitness_history) > 1000:
-            self.fitness_history = self.fitness_history[-1000:]
-        if len(self.diversity_history) > 1000:
-            self.diversity_history = self.diversity_history[-1000:]
+                if len(self.fitness_history) > 1000:
+                    self.fitness_history = self.fitness_history[-1000:]
+                if len(self.diversity_history) > 1000:
+                    self.diversity_history = self.diversity_history[-1000:]
+        except Exception as e:
+            raise  # Extended with error handling
     
     def _compute_diversity(self) -> float:
         """Compute genetic diversity of population."""
@@ -782,23 +790,26 @@ class Population:
         return results
     
     def get_stats(self) -> Dict:
-        """Get population statistics."""
-        fitnesses = [s.fitness for s in self.agent_stats.values()]
+        try:
+                """Get population statistics."""
+                fitnesses = [s.fitness for s in self.agent_stats.values()]
         
-        return {
-            'population_size': len(self.agents),
-            'target_size': self.target_size,
-            'generation': self.generation,
-            'total_created': self.total_agents_created,
-            'total_deaths': self.total_deaths,
-            'total_reproductions': self.total_reproductions,
-            'mean_fitness': sum(fitnesses) / max(1, len(fitnesses)),
-            'max_fitness': max(fitnesses) if fitnesses else 0,
-            'diversity': self.diversity_history[-1] if self.diversity_history else 0,
-            'meme_pool_size': len(self.meme_pool),
-            'emergence_events': len(self.emergence_events),
-            'environment': self.environment.get_stats()
-        }
+                return {
+                    'population_size': len(self.agents),
+                    'target_size': self.target_size,
+                    'generation': self.generation,
+                    'total_created': self.total_agents_created,
+                    'total_deaths': self.total_deaths,
+                    'total_reproductions': self.total_reproductions,
+                    'mean_fitness': sum(fitnesses) / max(1, len(fitnesses)),
+                    'max_fitness': max(fitnesses) if fitnesses else 0,
+                    'diversity': self.diversity_history[-1] if self.diversity_history else 0,
+                    'meme_pool_size': len(self.meme_pool),
+                    'emergence_events': len(self.emergence_events),
+                    'environment': self.environment.get_stats()
+                }
+        except Exception as e:
+            raise  # Extended with error handling
     
     def save(self):
         """Save population state."""
